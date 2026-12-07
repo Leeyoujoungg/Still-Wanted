@@ -1342,11 +1342,14 @@ const ASSETS = {
   /* Mood 02 for a flat image (the same two layers as the street's post shader, on a 2D canvas):
      the picture is cropped to w × h, every pixel snaps to dark / mid / tan, and where the brightness sits
      between two tones square vertical ink lines of the next tone appear, one per `pitch` px. Returns a PNG URL. */
-  function moodify(img, w, h, pitch, lo = HT.lo, hi = HT.hi) {
+  // img: an <img> or a <canvas>. keepAlpha: see-through stays see-through (a cut-out layer, e.g. a figure)
+  function moodify(img, w, h, pitch, lo = HT.lo, hi = HT.hi, keepAlpha = false) {
     const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), o = c.getContext('2d');
-    const s = Math.max(w / img.naturalWidth, h / img.naturalHeight); // cover-crop, centred
-    o.drawImage(img, (w - img.naturalWidth * s) / 2, (h - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s);
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const s = Math.max(w / iw, h / ih); // cover-crop, centred
+    o.drawImage(img, (w - iw * s) / 2, (h - ih * s) / 2, iw * s, ih * s);
     const d = o.getImageData(0, 0, w, h), px = d.data, tone = new Float32Array(w * h);
+    const alpha = keepAlpha ? Uint8Array.from({ length: w * h }, (_, i) => (px[i * 4 + 3] > 110 ? 255 : 0)) : null;
     for (let i = 0; i < w * h; i++) // 0..2 = dark..mid..tan
       tone[i] = clamp(((0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2]) / 255 - lo) / (hi - lo)) * 1.999;
     const C = [DARK, MID, TAN].map(hex => [1, 3, 5].map(k => parseInt(hex.slice(k, k + 2), 16)));
@@ -1359,7 +1362,7 @@ const ASSETS = {
         const fr = Math.floor(bc) === band ? bc - band : b - band;
         const lw = Math.floor(pitch * smooth(clamp((fr - INK_LINES.from) / (INK_LINES.to - INK_LINES.from))) + 0.5);
         const t = C[band + (lw >= 1 && Math.abs(x + 0.5 - (col + 0.5) * pitch) <= lw / 2 ? 1 : 0)];
-        px.set([t[0], t[1], t[2], 255], i * 4);
+        px.set([t[0], t[1], t[2], alpha ? alpha[i] : 255], i * 4);
       }
     }
     o.putImageData(d, 0, 0);
@@ -1833,45 +1836,110 @@ const ASSETS = {
     // ---- the view out of the window (seen only in the finale): a desert sunset in the same three tones.
     //      Lined sky darkening upward, a low sun cut by cloud strips, two ranges of mesas, a trail running
     //      out to the horizon, saguaros, and the person (#person) standing on the trail with a long shadow. ----
-    const VW = 240, VH = 320;
-    const saguaro = (x, y, s, flip = 1) => `<g transform="translate(${x} ${y}) scale(${s * flip} ${s})" fill="${DARK}">
-      <path d="M-7 0 V-78 q0 -9 7 -9 q7 0 7 9 V0z"/><path d="M-7 -34 h-12 q-6 0 -6 -6 v-22 q0 -6 5 -6 q5 0 5 6 v16 h8z"/>
-      <path d="M7 -46 h10 q6 0 6 -6 v-14 q0 -6 -5 -6 q-5 0 -5 6 v10 h-6z"/></g>`;
-    winEl.querySelector('.outside').innerHTML = `<svg class="win-view" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>${linePats('wvL', 6)}</defs>
-      <rect width="${VW}" height="${VH}" fill="${TAN}"/>
-      <rect width="${VW}" height="44" fill="url(#wvL5)"/><rect y="44" width="${VW}" height="40" fill="url(#wvL3)"/>
-      <rect y="84" width="${VW}" height="40" fill="url(#wvL2)"/><rect y="124" width="${VW}" height="36" fill="url(#wvL1)"/>
-      <circle cx="120" cy="176" r="40" fill="${TAN}"/><circle cx="120" cy="176" r="40" fill="none" stroke="${MIDL}" stroke-width="3"/>
-      <path d="M62 150 h46 M126 150 h60 M84 162 h30 M136 162 h40 M48 188 h52 M150 186 h44" stroke="${DARK}" stroke-width="4"/>
-      <path d="M44 70 l6 -5 l6 5 M62 58 l5 -4 l5 4 M190 92 l6 -5 l6 5" fill="none" stroke="${DARK}" stroke-width="2"/>
-      <!-- far range: flat-topped mesas -->
-      <path d="M0 214 L10 214 L16 196 L52 196 L58 214 L96 214 L100 204 L118 204 L122 214 L168 214 L176 190 L218 190 L226 214 L${VW} 214 V236 H0Z" fill="${MIDL}"/>
-      <path d="M16 196 L52 196 L58 214 L36 214Z M176 190 L218 190 L226 214 L200 214Z" fill="url(#wvL2)"/>
-      <!-- near range: buttes with strata -->
-      <path d="M0 230 L30 230 L38 212 L74 212 L84 232 L150 232 L158 220 L182 220 L190 236 L${VW} 236 V260 H0Z" fill="${MID}"/>
-      <path d="M40 218 h32 M44 224 h34 M160 226 h24" stroke="${DARK}" stroke-width="2"/>
-      <path d="M38 212 L74 212 L84 232 L60 232Z" fill="url(#wvL3)"/>
-      <!-- the desert floor, the trail out to the horizon, scrub -->
-      <rect y="248" width="${VW}" height="${VH - 248}" fill="${MID}"/>
-      <rect y="248" width="${VW}" height="${VH - 248}" fill="url(#wvL4)"/>
-      <path d="M116 248 L124 248 L176 ${VH} L64 ${VH}Z" fill="${MIDL}"/>
-      <path d="M118 256 L104 ${VH} M122 256 L140 ${VH}" stroke="${MID}" stroke-width="2"/>
-      ${[[20, 272], [200, 266], [34, 300], [214, 304], [88, 262], [160, 270]].map(([x, y]) => `<path d="M${x - 8} ${y} q4 -10 8 -2 q4 -10 8 2z" fill="${DARK}"/>`).join('')}
-      ${saguaro(30, 300, 0.95)}${saguaro(212, 284, 0.7, -1)}
-      <!-- the person: long shadow toward you, duster coat, hat -->
-      <g id="person" class="person">
-        <path d="M112 286 L128 286 L150 ${VH} L96 ${VH}Z" fill="url(#wvL6)"/>
-        <g fill="${DARK}">
-          <path d="M107 288 l3 -30 h4 l2 30z M126 288 l-3 -30 h-4 l-2 30z"/>
-          <path d="M120 206 q-16 2 -20 20 l-6 46 q12 6 26 6 q14 0 26 -6 l-6 -46 q-4 -18 -20 -20z"/>
-          <ellipse cx="120" cy="198" rx="8" ry="9"/>
-          <path d="M102 192 q18 -6 36 0 q-4 4 -18 4 q-14 0 -18 -4z M111 192 l2 -14 q7 4 14 0 l2 14z"/>
-        </g>
-        <path d="M120 212 v56 M108 228 l-6 40 M132 228 l6 40" stroke="${MID}" stroke-width="1.5"/>
-        <path d="M100 226 l-6 46 M140 226 l6 46" stroke="${MIDL}" stroke-width="1.2"/>
-      </g>
-    </svg>`;
+    // Drawn the way the wanted poster is: on a canvas, in plain brightness (soft gradients, pencil strokes,
+    // aged edges), then moodify() turns it into the three tones + ink lines — the lines come from the shading,
+    // so their widths vary like on the poster instead of a fixed stripe pattern.
+    // Two layers: the land, and the person (a cut-out on top, so it can fade in and walk off).
+    const VW = 240, VH = 320, VK = 4;          // drawn at 4× so it stays crisp when the view walks up to the window
+    const VPITCH = 16;                          // ink-line pitch on the 960 × 1280 canvas (≈ the street's 8px once zoomed in)
+    // a warm grey of brightness l (0 dark … 1 light): where l lands decides solid tone vs. ink lines in moodify
+    const L = (l, a = 1) => { const v = clamp(l) * 255; return `rgba(${Math.min(255, v * 1.05) | 0},${v | 0},${v * 0.88 | 0},${a})`; };
+    const grad = (o, y0, y1, stops) => { const g = o.createLinearGradient(0, y0, 0, y1); stops.forEach(([t, l]) => g.addColorStop(t, L(l))); return g; };
+    const shape = (o, pts, fill) => { o.beginPath(); pts.forEach(([x, y], i) => (i ? o.lineTo(x, y) : o.moveTo(x, y))); o.closePath(); o.fillStyle = fill; o.fill(); };
+    const viewCanvas = draw => canvas(VW * VK, VH * VK, o => { o.scale(VK, VK); draw(o); });
+
+    const land = viewCanvas(o => {
+      const pen = pencil(o, 41, 0.42), thin = { passes: 2, jit: 0.7, alpha: 1, color: L(0.1) };
+      // sky: dark at the top, opening up to the glow over the horizon
+      o.fillStyle = grad(o, 0, 214, [[0, 0.38], [0.3, 0.56], [0.62, 0.74], [0.86, 0.86], [1, 0.92]]);
+      o.fillRect(0, 0, VW, 214);
+      // the low sun: a solid light disc with a soft halo around it (the halo becomes a ring of fine lines)
+      const halo = o.createRadialGradient(120, 176, 40, 120, 176, 70);
+      halo.addColorStop(0, L(0.93)); halo.addColorStop(1, L(0.93, 0));
+      o.fillStyle = halo; o.fillRect(0, 100, VW, 120);
+      o.fillStyle = L(1); o.beginPath(); o.arc(120, 176, 40, 0, 7); o.fill();
+      o.save(); o.strokeStyle = L(0.5); o.lineWidth = 2.4; o.beginPath(); o.arc(120, 176, 40, 0, 7); o.stroke(); o.restore();
+      // cloud strips across the sun, inked like the poster's rules
+      [[62, 108, 150], [126, 186, 150], [84, 114, 162], [136, 176, 162], [48, 100, 188], [150, 194, 186]]
+        .forEach(([x0, x1, y]) => pen.line(x0, y, x1, y, { w: 7.5, passes: 2, jit: 0.8, alpha: 1, color: L(0.1) }));
+      // birds
+      [[44, 70, 6], [62, 58, 5], [190, 92, 6]].forEach(([x, y, s]) => {
+        pen.line(x, y, x + s, y - s * 0.8, thin); pen.line(x + s, y - s * 0.8, x + s * 2, y, thin);
+      });
+      // far range: flat-topped mesas, lit from behind — lighter toward the top (haze), shadowed faces darker
+      shape(o, [[0, 214], [10, 214], [16, 196], [52, 196], [58, 214], [96, 214], [100, 204], [118, 204], [122, 214], [168, 214], [176, 190], [218, 190], [226, 214], [VW, 214], [VW, 238], [0, 238]],
+        grad(o, 188, 238, [[0, 0.8], [1, 0.66]]));
+      shape(o, [[16, 196], [52, 196], [58, 214], [34, 214]], grad(o, 196, 214, [[0, 0.62], [1, 0.54]]));
+      shape(o, [[176, 190], [218, 190], [226, 214], [198, 214]], grad(o, 190, 214, [[0, 0.62], [1, 0.54]]));
+      // near range: buttes with strata
+      shape(o, [[0, 230], [30, 230], [38, 212], [74, 212], [84, 232], [150, 232], [158, 220], [182, 220], [190, 236], [VW, 236], [VW, 262], [0, 262]],
+        grad(o, 212, 262, [[0, 0.6], [1, 0.46]]));
+      shape(o, [[38, 212], [74, 212], [84, 232], [58, 232]], grad(o, 212, 232, [[0, 0.44], [1, 0.36]]));
+      [[40, 72, 218], [44, 78, 224], [160, 184, 226], [6, 28, 240], [196, 232, 244]].forEach(([x0, x1, y]) => pen.line(x0, y, x1, y, { w: 2, passes: 1, jit: 0.5, alpha: 1, color: L(0.12) }));
+      // desert floor: darkening toward you
+      o.fillStyle = grad(o, 248, VH, [[0, 0.62], [0.35, 0.5], [1, 0.38]]);
+      o.fillRect(0, 248, VW, VH - 248);
+      // the trail out to the horizon, bright where it meets the sun
+      shape(o, [[116, 248], [124, 248], [178, VH], [62, VH]], grad(o, 248, VH, [[0, 0.98], [0.5, 0.86], [1, 0.76]]));
+      pen.line(116, 249, 62, VH, { w: 1.8, passes: 2, jit: 0.6, alpha: 0.9, color: L(0.3) });
+      pen.line(124, 249, 178, VH, { w: 1.8, passes: 2, jit: 0.6, alpha: 0.9, color: L(0.3) });
+      pen.line(118, 258, 104, VH, { w: 1.4, passes: 1, jit: 0.6, alpha: 0.7, color: L(0.55) });
+      pen.line(122, 258, 140, VH, { w: 1.4, passes: 1, jit: 0.6, alpha: 0.7, color: L(0.55) });
+      // ground hatching, heavier near the bottom edge
+      pen.hatch(0, 286, 62, 34, { gap: 4, alpha: 0.4, lw: 1.3, slope: 0.4 });
+      pen.hatch(178, 280, 62, 40, { gap: 4, alpha: 0.4, lw: 1.3, slope: -0.4 });
+      // scrub
+      [[20, 272], [200, 266], [34, 300], [214, 304], [88, 262], [160, 270]].forEach(([x, y]) => {
+        o.fillStyle = L(0.12); o.beginPath(); o.moveTo(x - 8, y); o.quadraticCurveTo(x - 4, y - 10, x, y - 2); o.quadraticCurveTo(x + 4, y - 10, x + 8, y); o.closePath(); o.fill();
+      });
+      // saguaros: solid ink, a thin rim of light on the side facing the sun
+      const saguaro = (x, y, s, flip) => {
+        o.save(); o.translate(x, y); o.scale(s * flip, s);
+        o.fillStyle = L(0.1);
+        const arm = (pts) => { o.beginPath(); pts.forEach(([px, py], i) => (i ? o.lineTo(px, py) : o.moveTo(px, py))); o.closePath(); o.fill(); };
+        o.beginPath(); o.moveTo(-7, 0); o.lineTo(-7, -78); o.quadraticCurveTo(-7, -87, 0, -87); o.quadraticCurveTo(7, -87, 7, -78); o.lineTo(7, 0); o.closePath(); o.fill();
+        arm([[-7, -34], [-19, -34], [-25, -40], [-25, -62], [-20, -68], [-15, -62], [-15, -46], [-7, -46]]);
+        arm([[7, -46], [17, -46], [23, -52], [23, -66], [18, -72], [13, -66], [13, -56], [7, -56]]);
+        o.strokeStyle = L(0.6); o.lineWidth = 1.6; o.lineCap = 'round';
+        o.beginPath(); o.moveTo(5, -4); o.lineTo(5, -78); o.moveTo(21, -52); o.lineTo(21, -65); o.stroke();
+        o.restore();
+      };
+      saguaro(30, 300, 0.95, -1); saguaro(212, 284, 0.7, 1);
+      // aged edges, like the poster: the corners sink into shade (they turn into thicker lines)
+      const age = o.createRadialGradient(VW / 2, VH * 0.55, VH * 0.34, VW / 2, VH * 0.55, VH * 0.78);
+      age.addColorStop(0, L(0.3, 0)); age.addColorStop(1, L(0.3, 0.55));
+      o.fillStyle = age; o.fillRect(0, 0, VW, VH);
+    });
+
+    const figure = viewCanvas(o => {
+      const pen = pencil(o, 77, 0.42);
+      // long shadow toward you, fading out
+      shape(o, [[110, 287], [130, 287], [152, VH], [94, VH]], grad(o, 287, VH, [[0, 0.32], [1, 0.48]]));
+      o.fillStyle = L(0.1);
+      // legs
+      shape(o, [[107, 289], [110, 258], [114, 258], [116, 289]], L(0.1));
+      shape(o, [[126, 289], [123, 258], [119, 258], [117, 289]], L(0.1));
+      // duster coat
+      o.beginPath(); o.moveTo(120, 206); o.quadraticCurveTo(104, 208, 100, 226); o.lineTo(93, 274);
+      o.quadraticCurveTo(106, 280, 120, 280); o.quadraticCurveTo(134, 280, 147, 274); o.lineTo(140, 226); o.quadraticCurveTo(136, 208, 120, 206); o.fill();
+      // head + hat: same build as the poster's portrait (brim, curved crown, a mid-tone band)
+      o.beginPath(); o.ellipse(120, 198, 8, 9, 0, 0, 7); o.fill();
+      o.beginPath(); o.ellipse(120, 192, 19, 3.6, 0, 0, 7); o.fill();
+      o.beginPath(); o.moveTo(110.5, 192); o.lineTo(112, 178); o.quadraticCurveTo(120, 182, 128, 178); o.lineTo(129.5, 192); o.closePath(); o.fill();
+      o.fillStyle = L(0.62); o.fillRect(110.8, 187.4, 18.4, 2.4);
+      // bandana + backlit rim along the coat and seams (the sun is behind)
+      shape(o, [[113, 207], [127, 207], [120, 216]], L(0.62));
+      const rim = { w: 1.5, passes: 1, jit: 0.4, alpha: 1, color: L(0.66) };
+      pen.line(120, 216, 120, 276, rim);
+      pen.line(108, 226, 102, 270, rim); pen.line(132, 226, 138, 270, rim);
+      pen.line(100.5, 227, 94, 272, { ...rim, color: L(0.8) }); pen.line(139.5, 227, 146, 272, { ...rim, color: L(0.8) });
+    });
+
+    const outsideEl = winEl.querySelector('.outside');
+    const viewImg = (src, cls, id) => Object.assign(document.createElement('img'), { src, className: cls, alt: '', draggable: false, ...(id ? { id } : {}) });
+    outsideEl.replaceChildren(
+      viewImg(moodify(land, VW * VK, VH * VK, VPITCH), 'win-view'),
+      viewImg(moodify(figure, VW * VK, VH * VK, VPITCH, HT.lo, HT.hi, true), 'win-view person', 'person'));
 
     // the puzzle tiles sit above the shade so they stay readable
     const tileLayer = svg.querySelector('#tileLayer');

@@ -295,11 +295,12 @@ button { font: inherit; color: inherit; }
 /* window over the desk (placed on the drawing: WIN in buildStudyRoom, as % of 3600 × 896) */
 .wall-window { position: absolute; left: 80%; top: 7.813%; width: 6.667%; aspect-ratio: 3 / 4; perspective: 900px; z-index: 1; pointer-events: none; }
 .wall-window .outside { position: absolute; inset: 14px; overflow: hidden; background: #6e5c43; }
-.win-view { display: block; width: 100%; height: 100%; }
-/* the person in the view (an SVG group): fades in on the trail, then walks off toward the horizon, shrinking */
-.win-view .person { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transition: opacity 1.4s, transform 4s ease-in; }
-.win-view .person.in { opacity: 1; }
-.win-view .person.away { opacity: 0; transform: translateY(-38%) scale(.45); transition: opacity 3s 1s, transform 4s ease-in; }
+/* the view: two drawn layers (canvas → moodify), the land and the person cut out on top */
+.win-view { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+/* the person: fades in on the trail, then walks off toward the horizon, shrinking (origin = the feet) */
+.win-view.person { opacity: 0; transform-origin: 50% 90%; transition: opacity 1.4s, transform 4s ease-in; }
+.win-view.person.in { opacity: 1; }
+.win-view.person.away { opacity: 0; transform: translateY(-17%) scale(.45); transition: opacity 3s 1s, transform 4s ease-in; }
 .wall-window .frame { position: absolute; inset: 0; border: 10px solid #0f0c09; box-shadow: inset 0 0 0 4px #0f0c09, 0 14px 0 -4px #0f0c09; pointer-events: none; }
 .wall-window .frame::before, .wall-window .frame::after { content: ''; position: absolute; background: #0f0c09; }
 .wall-window .frame::before { left: 50%; top: 0; bottom: 0; width: 8px; margin-left: -4px; transition: opacity .3s; }
