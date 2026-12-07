@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- tab icon: the five-petal "*" flower (the asterisk in E.O.D*), tan on the site's dark -->
+  <rect width="64" height="64" rx="10" fill="#1d1813"/>
+  <g fill="#d8c49a" transform="translate(32 33)">
+    <ellipse cx="0" cy="-12" rx="7.5" ry="13"/>
+    <ellipse cx="0" cy="-12" rx="7.5" ry="13" transform="rotate(72)"/>
+    <ellipse cx="0" cy="-12" rx="7.5" ry="13" transform="rotate(144)"/>
+    <ellipse cx="0" cy="-12" rx="7.5" ry="13" transform="rotate(216)"/>
+    <ellipse cx="0" cy="-12" rx="7.5" ry="13" transform="rotate(288)"/>
+    <circle r="6"/>
+  </g>
+</svg>
