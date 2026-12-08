@@ -66,13 +66,17 @@ function buildComicBook() {
         }
 
         turned += d;
+        sound.play('page');
         layout();
         els[k].style.zIndex = 100; // 넘어가는 동안 양쪽 더미보다 위에
         clearTimeout(settle);
         settle = setTimeout(layout, reduce ? 0 : 900);
 
         if (turned === els.length) {
-            setTimeout(() => sayNow(`책 맨 뒤에 '${CONTENT.initials[0]}'라고 적혀 있어요.`, 4200), reduce ? 0 : 700);
+            setTimeout(() => {
+                sound.clue('Y');
+                sayNow(`책 맨 뒤에 '${CONTENT.initials[0]}'라고 적혀 있어요.`, 4200);
+            }, reduce ? 0 : 700);
         }
     }
 
@@ -113,6 +117,10 @@ function buildComicBook() {
 
         openEl.classList.remove('open');
         clearTimeout(closeTimer);
+
+        if (!instant) {
+            sound.play('bookClose');
+        }
 
         const done = () => {
             openEl.hidden = true;

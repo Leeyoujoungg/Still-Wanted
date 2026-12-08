@@ -801,6 +801,7 @@ function buildStudyRoom() {
 
         if (puzzle.pick < 0 || puzzle.pick === slot) {
             puzzle.pick = puzzle.pick === slot ? -1 : slot;
+            sound.play('tilePick');
             layout();
             return;
         }
@@ -808,9 +809,11 @@ function buildStudyRoom() {
         const a = puzzle.pick;
         puzzle.pick = -1;
         [puzzle.order[a], puzzle.order[slot]] = [puzzle.order[slot], puzzle.order[a]];
+        sound.play('tileSwap');
         layout();
 
         if (puzzle.order.join('') === '012') {
+            setTimeout(() => sound.play('solve'), 250);
             setTimeout(finale, 600);
         }
     }
@@ -845,11 +848,13 @@ function buildStudyRoom() {
 
         setTimeout(() => {
             winEl.classList.add('open');
+            sound.play('window');
             zoomToWindow();
         }, 500);
 
         setTimeout(() => {
             $('person').classList.add('in');
+            sound.fadeBgm(0, 2.5); // 사람이 나타나면 음악이 조용히 사라진다
             sayNow(LINES.end.kr, 6500);
         }, 1900);
 
@@ -857,6 +862,7 @@ function buildStudyRoom() {
 
         setTimeout(() => {
             $('end').hidden = false;
+            sound.fadeBgm(1, 3); // 엔딩: 다시 음악이 돌아온다
             $('restart').focus();
         }, 9600);
     }

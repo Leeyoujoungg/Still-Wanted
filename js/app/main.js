@@ -135,8 +135,7 @@ fontsReady.catch(() => { }).then(() => {
 
     setTimeout(() => {
         introShown = false;
-        $('intro').classList.add('out');
-    }, 2600);
+        $('intro').classList.add('out');    }, 2600);
 
     if (/[?&]debug/.test(location.search)) {
         window.__still = { cam, camera, doors, stops, enter, exit, visited, scene, posters, renderer, rt, post };

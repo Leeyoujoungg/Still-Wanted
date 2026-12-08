@@ -15,6 +15,7 @@ async function enter(d) {
     setHover(null);
     doorPose(d, cam.focusPos, cam.focusLook);
     d.target = 1.3;
+    sound.play('door');
 
     await tween(1000, e => {
         cam.focus = e;

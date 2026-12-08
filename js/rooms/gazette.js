@@ -60,6 +60,7 @@ function buildGazette() {
     });
 
     sayOnHover($('eggJ'), "갈고리 모양 글자 조각… 'J'일까?");
+    $('eggJ').addEventListener('mouseenter', () => sound.clue('J'));
     buildGazetteRoom();
 }
 
@@ -266,6 +267,7 @@ function buildGazetteRoom() {
         openEl.scrollTop = 0;
         void openEl.offsetWidth; // 말린 상태에서 시작해야 transition이 실행된다
         openEl.classList.add('open');
+        sound.play('paper');
         $('gzClose').focus({ preventScroll: true });
     }
 

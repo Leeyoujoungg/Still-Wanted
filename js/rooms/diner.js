@@ -187,6 +187,7 @@ function buildDiner() {
         dishIn.classList.remove('clink');
         void dishIn.getBBox();
         dishIn.classList.add('clink');
+        sound.play('clink');
 
         if (!landSaid && eaten < PIECES.length) {
             landSaid = true;
@@ -211,12 +212,14 @@ function buildDiner() {
         }
 
         ch.classList.add('gone');
+        sound.play('eat');
         eaten++;
 
         // 조각은 조용히 사라지기만 한다; 빈 접시가 됐을 때만 대사가 나온다
         if (eaten === PIECES.length) {
             steam.classList.add('gone');
             svg.querySelector('#plateU').setAttribute('opacity', 1);
+            sound.clue('U');
             say(`접시가 비었습니다. 바닥에 '${CONTENT.initials[1]}'라고 적혀 있네요.`, 'The plate is empty.');
             finish('diner');
         }
