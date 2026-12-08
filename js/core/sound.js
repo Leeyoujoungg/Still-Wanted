@@ -1,4 +1,4 @@
-// 소리: 배경음악(무한 반복) + 효과음 + 소리 켜기/끄기 버튼
+// 소리: 배경음악(무한 반복) + 효과음 + 배경음악 켜기/끄기 버튼 (효과음은 끄지 않음)
 //  - 배경음악: assets/audio/bgm.mp3, 페이지가 열리면 바로 재생
 //  - 효과음: 녹음 파일이 있으면 그것을, 없으면 Web Audio로 합성한 소리를 낸다
 // 바깥에서 쓰는 것: sound.play(이름), sound.clue(단서), sound.fadeBgm(크기, 초)
@@ -32,6 +32,9 @@ const sound = (() => {
 
     const rnd = (a, b) => a + Math.random() * (b - a);
 
+    // 배경음악의 목표 음량: 끄기 버튼은 배경음악에만 적용된다 (효과음은 그대로)
+    const musicVol = () => (muted ? 0 : BGM_VOL * bgmLevel);
+
     /* ---------- 준비 ---------- */
     // 소리 장치는 처음 필요할 때 한 번만 만든다: master ← sfxBus(효과음), musicBus(배경음악)
     function init() {
@@ -47,13 +50,12 @@ const sound = (() => {
 
         ctx = new AC();
         master = ctx.createGain();
-        master.gain.value = muted ? 0 : 1;
         master.connect(ctx.destination);
         sfxBus = ctx.createGain();
         sfxBus.gain.value = SFX_VOL;
         sfxBus.connect(master);
         musicBus = ctx.createGain();
-        musicBus.gain.value = BGM_VOL * bgmLevel;
+        musicBus.gain.value = musicVol();
         musicBus.connect(master);
 
         // 2초짜리 흰 소음: 종이, 바람 같은 합성 효과음의 재료
@@ -197,7 +199,7 @@ const sound = (() => {
 
     /* ---------- 효과음 재생 ---------- */
     function play(name) {
-        if (muted || !init()) {
+        if (!init()) {
             return;
         }
 
@@ -250,7 +252,7 @@ const sound = (() => {
             const g = musicBus.gain;
             g.cancelScheduledValues(ctx.currentTime);
             g.setValueAtTime(g.value, ctx.currentTime);
-            g.linearRampToValueAtTime(BGM_VOL * level, ctx.currentTime + sec);
+            g.linearRampToValueAtTime(musicVol(), ctx.currentTime + sec);
         }
     }
 
@@ -280,8 +282,10 @@ const sound = (() => {
             localStorage.setItem('still-muted', m ? '1' : '0');
         } catch (e) { /* 무시 */ }
 
-        if (master) {
-            master.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.05);
+        if (musicBus) {
+            const g = musicBus.gain;
+            g.cancelScheduledValues(ctx.currentTime);
+            g.setTargetAtTime(musicVol(), ctx.currentTime, 0.05);
         }
 
         drawButton();
@@ -289,7 +293,7 @@ const sound = (() => {
 
     function drawButton() {
         const btn = document.getElementById('soundToggle');
-        const label = muted ? '소리 켜기' : '소리 끄기';
+        const label = muted ? '배경음악 켜기' : '배경음악 끄기';
         btn.setAttribute('aria-pressed', String(!muted));
         btn.setAttribute('aria-label', label);
         btn.title = label;
