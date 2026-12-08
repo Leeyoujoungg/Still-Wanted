@@ -1,0 +1,170 @@
+/* 낡은 만화책 */
+
+/* ===== 낡은 만화책을 실제 책처럼 (js/rooms/comic.js의 buildComicBook) =====
+   책장은 책등(왼쪽 절반의 오른쪽 끝)을 축으로 넘어간다. .over = 오른쪽으로 넘어간 상태.
+   닫혀 있을 때(표지만)나 다 읽었을 때(뒤쪽 더미만)는 책이 반 페이지만큼 이동해서 가운데에 머문다. */
+.cb-open {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    padding-bottom: 60px;
+    background: rgba(10, 8, 6, 0);
+    transition: background .5s;
+}
+.cb-open.open {
+    background: rgba(10, 8, 6, .8);
+}
+.cbook {
+    --ph: min(calc(100vh - 220px), calc(45vw * 1.5));
+    --pw: calc(var(--ph) * .667);
+    position: relative;
+    width: calc(var(--pw) * 2);
+    height: var(--ph);
+    perspective: 2600px;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(40px) scale(.9);
+    transition: transform .8s cubic-bezier(.3, .9, .3, 1), opacity .5s;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.cb-open.open .cbook {
+    opacity: 1;
+    transform: none;
+}
+.cb-open.open .cbook.closed {
+    transform: translateX(calc(var(--pw) * .5));
+}
+.cb-open.open .cbook.done {
+    transform: translateX(calc(var(--pw) * -.5));
+}
+/* 뒤표지 안쪽, 왼쪽 더미 아래 */
+.cb-board {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--pw);
+    height: var(--ph);
+    background: #6e5c43;
+    border: 3px solid #1d1813;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .55);
+}
+.cbook.closed .cb-board {
+    box-shadow: none;
+}
+.cb-leaf {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--pw);
+    height: var(--ph);
+    transform-origin: right center;
+    transform-style: preserve-3d;
+    transition: transform .9s cubic-bezier(.45, .05, .2, 1);
+}
+/* 양수 값: 넘길 때 페이지가 책 안쪽이 아니라 보는 사람 쪽으로 들린다 */
+.cb-leaf.over {
+    transform: rotateY(180deg);
+}
+.cb-side {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+.cb-side.back {
+    transform: rotateY(180deg);
+}
+.cb-face {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #e9dcc0;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+}
+.cb-face img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: sepia(.35) contrast(1.05);
+    pointer-events: none;
+}
+/* 제본 안쪽 그림자: 페이지가 책등 쪽으로 갈수록 어두워진다 (왼쪽 페이지는 오른쪽 끝, 오른쪽 페이지는 왼쪽 끝) */
+.cb-paper::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.front .cb-paper::after {
+    background: linear-gradient(to left, rgba(29, 24, 19, .45), rgba(29, 24, 19, 0) 12%);
+}
+.back .cb-paper::after {
+    background: linear-gradient(to right, rgba(29, 24, 19, .45), rgba(29, 24, 19, 0) 12%);
+}
+.cb-cover {
+    background: #6e5c43;
+    border: 3px solid #1d1813;
+}
+/* 표지 (사진을 무드 02로 다시 그림): 책등을 따라 은은한 하이라이트를 넣어 제본된 책처럼 보이게 */
+.cb-cover {
+    border: 3px solid #1d1813;
+}
+.cb-cover img {
+    filter: none;
+}
+.cb-cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(to left, rgba(29, 24, 19, .5), rgba(255, 245, 220, .12) 3%, rgba(29, 24, 19, .25) 5%, transparent 9%);
+}
+/* 책등 모서리 */
+.cb-cover::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 6px;
+    background: #1d1813;
+}
+.cb-titlepage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #1d1813;
+}
+.cb-titlepage b {
+    font-family: 'Black Han Sans', var(--kr);
+    font-weight: 400;
+    font-size: calc(var(--pw) * .14);
+}
+.cb-titlepage .mono {
+    font-size: 14px;
+    letter-spacing: .3em;
+}
+/* 마지막 페이지: 가운데에 연필로 쓴 이니셜만 */
+.cb-last {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #1d1813;
+}
+.cb-sign {
+    font-family: var(--west);
+    font-weight: 400;
+    font-size: calc(var(--pw) * .16);
+    line-height: 1;
+    transform: rotate(-6deg);
+}

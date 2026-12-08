@@ -1,0 +1,150 @@
+/* 화면 위 UI: HUD, 툴팁, 자막, 오프닝 타이틀, 페이드, 로딩 */
+
+/* HUD (화면 정보 표시) */
+.hud {
+    position: fixed;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: var(--mono);
+    font-size: 12px;
+}
+/* 상단 텍스트는 모두 오른쪽 위에 둔다. 왼쪽 위는 가게 안 뒤로가기 화살표 자리 */
+.hud.tl {
+    top: 14px;
+    right: 16px;
+    text-align: right;
+    background: var(--paper);
+    padding: 6px 10px;
+    /* 오프닝 타이틀이 보이는 동안은 화면 위로 숨어 있다가, 타이틀이 사라지면 위에서 내려온다 */
+    transform: translateY(calc(-100% - 20px));
+    opacity: 0;
+    transition: transform .8s cubic-bezier(.3, 1.25, .5, 1), opacity .4s;
+}
+.intro.out ~ .hud.tl {
+    transform: none;
+    opacity: 1;
+    transition-delay: .35s;
+}
+/* 가게 안에서는 가게 자체의 바(오른쪽 위)가 장소 이름을 보여준다 */
+.in-room .hud.tl {
+    display: none;
+}
+.mark {
+    font-family: var(--west);
+    font-size: 20px;
+    letter-spacing: .04em;
+}
+
+.tip {
+    position: fixed;
+    z-index: 35;
+    pointer-events: none;
+    max-width: 300px;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 6px 10px;
+    font-size: 13px;
+}
+/* 포스터 호버: 커서 옆에 "?"만 표시 — 박스도, 원도 없음 */
+.tip.q {
+    background: none;
+    padding: 0;
+    color: var(--paper);
+    font-family: var(--west);
+    font-size: 24px;
+    line-height: 1;
+    text-shadow: -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink), 1px 1px 0 var(--ink);
+}
+.sub {
+    position: fixed;
+    z-index: 36;
+    left: 50%;
+    bottom: 74px;
+    transform: translateX(-50%);
+    margin: 0;
+    width: fit-content;
+    max-width: min(720px, 90vw);
+    text-align: center;
+    font-size: 17px;
+    font-weight: 700;
+    background: var(--paper);
+    padding: 8px 16px;
+    transition: opacity .2s;
+    pointer-events: none;
+}
+.sub:empty {
+    display: none;
+}
+.sub small {
+    display: block;
+    font: 400 12px/1.5 var(--mono);
+    color: var(--dim);
+}
+
+/* 오프닝 타이틀: js/app/main.js가 매 프레임 `top`을 정해서
+   지붕과 메인 수배 포스터 사이, 게시판의 어두운 띠에 놓이게 한다 */
+.intro {
+    position: fixed;
+    z-index: 25;
+    left: 0;
+    right: 0;
+    top: 22vh;
+    text-align: center;
+    pointer-events: none;
+    transform: translateY(-50%);
+    transition: opacity .8s, transform .8s;
+}
+.intro.out {
+    opacity: 0;
+    transform: translateY(calc(-50% - 20px));
+}
+.intro .mono {
+    font-size: 10px;
+    margin: 0;
+}
+.intro .title {
+    font-size: clamp(26px, min(5.5vh, 4.5vw), 52px);
+    margin: 2px 0;
+}
+.title {
+    font-family: var(--west);
+    font-weight: 400;
+    font-size: clamp(48px, 9vw, 120px);
+    line-height: 1;
+    margin: 6px 0;
+}
+.intro .kr {
+    font-size: 13px;
+    margin: 0;
+}
+
+.fade {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: #0f0c09;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .45s;
+}
+.fade.on {
+    opacity: 1;
+}
+.loading {
+    position: fixed;
+    z-index: 50;
+    inset: 0;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    font-family: var(--mono);
+    letter-spacing: .3em;
+    transition: opacity .6s;
+}
+.loading.out {
+    opacity: 0;
+    pointer-events: none;
+}

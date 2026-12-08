@@ -1,0 +1,21 @@
+/* 엔딩 화면 */
+
+/* 엔딩 */
+.end {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    text-align: center;
+    animation: in 1.4s;
+}
+@keyframes in {
+    from {
+        opacity: 0;
+    }
+}
+.end .kr {
+    font-size: 18px;
+}

@@ -1,0 +1,115 @@
+/* 방 공용: 방 틀, 상단 바, 어두운 방 스크롤 */
+
+/* ===== 방 (가게 내부) ===== */
+.room {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: var(--paper);
+    overflow: hidden;
+}
+.room.scroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+}
+.room-bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: linear-gradient(var(--paper) 70%, transparent);
+}
+/* 가게 이름은 오른쪽 위로 밀어 둔다 */
+.room-bar .mark {
+    margin-left: auto;
+}
+/* 왼쪽 위 뒤로가기 화살표: 박스 없이 화살표만 */
+.room-bar .exit {
+    order: -1;
+    font-size: 26px;
+    line-height: 1;
+    padding: 4px 6px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+}
+.room-bar .exit:hover {
+    transform: translateX(-3px);
+    box-shadow: none;
+}
+.room-bar .exit:active {
+    transform: translateX(-1px);
+    box-shadow: none;
+}
+.hot {
+    cursor: pointer;
+}
+
+/* 어두운 방(신문사, 식당, 서재): 긴 스크롤 트랙, 스크롤하는 동안 장면은 고정 */
+.dark-room {
+    scroll-behavior: auto;
+    scrollbar-width: none;
+    background: #1d1813;
+}
+.dark-room::-webkit-scrollbar {
+    display: none;
+}
+.dark-room .room-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+}
+.gazette-track {
+    height: 320vh;
+}
+.diner-track, .study-track {
+    height: 420vh;
+}
+.dark-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+}
+/* 그림 요소에 선택 표시 / 탭 깜빡임 / 마우스 포커스 박스 없음 (키보드 포커스는 .hot 외곽선 유지) */
+.dark-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+/* 신문 / 치킨: 가까이 다가간 뒤에만 클릭 가능 */
+.dark-art:not(.landed) :is(.gz-paper, .chicken) {
+    pointer-events: none;
+}
+.chicken:focus:not(:focus-visible), .study-pan .tile:focus:not(:focus-visible) {
+    outline: none;
+}
+/* 책상 위 접힌 신문은 호버하면 살짝 들린다 */
+.gz-paper {
+    transition: transform .3s ease-out;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+.gz-paper:hover {
+    transform: translateY(-8px) rotate(-1.5deg);
+}
+.gz-paper:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* 모바일 (화면 폭 640px 이하) */
+@media (max-width: 640px) {
+
+    .room-bar .mark {
+        font-size: 16px;
+    }
+}
