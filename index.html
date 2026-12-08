@@ -9,40 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Black+Han+Sans&family=Nanum+Myeongjo:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
-  <!-- 스타일: 순서대로 불러온다 (states.css는 반드시 마지막) -->
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/hud.css">
-  <link rel="stylesheet" href="css/rooms.css">
-  <link rel="stylesheet" href="css/gazette.css">
-  <link rel="stylesheet" href="css/diner.css">
-  <link rel="stylesheet" href="css/study.css">
-  <link rel="stylesheet" href="css/comic.css">
-  <link rel="stylesheet" href="css/ending.css">
-  <link rel="stylesheet" href="css/states.css">
-
-  <!-- 스크립트: 서로의 변수와 함수를 함께 쓰므로 이 순서를 지켜야 한다 (main.js가 마지막에 모든 것을 시작) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  <!-- core: 데이터, 도우미, 자막 -->
-  <script src="js/core/data.js" defer></script>
-  <script src="js/core/utils.js" defer></script>
-  <script src="js/core/subtitles.js" defer></script>
-  <script src="js/core/sound.js" defer></script>
-  <!-- street: 바깥 거리 (3D) -->
-  <script src="js/street/drawings.js" defer></script>
-  <script src="js/street/world.js" defer></script>
-  <script src="js/street/camera.js" defer></script>
-  <!-- rooms: 가게 안 -->
-  <script src="js/rooms/rooms.js" defer></script>
-  <script src="js/rooms/gazette.js" defer></script>
-  <script src="js/rooms/diner.js" defer></script>
-  <script src="js/rooms/mood.js" defer></script>
-  <script src="js/rooms/comic.js" defer></script>
-  <script src="js/rooms/study.js" defer></script>
-  <script src="js/rooms/enter-exit.js" defer></script>
-  <script src="js/street/poster.js" defer></script>
-  <!-- app: 입력과 시작 -->
-  <script src="js/app/input.js" defer></script>
-  <script src="js/app/main.js" defer></script>
+  <!-- 스타일 목록은 css/main.css, 스크립트 목록은 js/load.js에 순서대로 있다 -->
+  <link rel="stylesheet" href="css/main.css">
+  <script src="js/load.js" defer></script>
 </head>
 <body>
   <!-- 공용 SVG defs: 연필 떨림 + 평면 방에 쓰는 해칭 패턴 -->

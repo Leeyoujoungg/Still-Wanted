@@ -1,0 +1,10 @@
+/* 모든 스타일을 이 파일 하나에서 순서대로 불러온다 (states.css는 반드시 마지막) */
+@import url("base.css");
+@import url("hud.css");
+@import url("rooms.css");
+@import url("gazette.css");
+@import url("diner.css");
+@import url("study.css");
+@import url("comic.css");
+@import url("ending.css");
+@import url("states.css");

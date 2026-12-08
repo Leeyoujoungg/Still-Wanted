@@ -15,11 +15,12 @@ const sound = (() => {
         window: 'assets/audio/window.m4a',
     };
 
+    // 배경음악은 항상 켜진 채로 시작한다 (끈 상태를 저장하지 않음)
     let muted = false;
 
     try {
-        muted = localStorage.getItem('still-muted') === '1';
-    } catch (e) { /* 저장소를 못 쓰면 기본값 */ }
+        localStorage.removeItem('still-muted'); // 예전 버전이 저장해 둔 '소리 끔' 기록 지우기
+    } catch (e) { /* 무시 */ }
 
     let ctx = null;
     let master = null;
@@ -278,10 +279,6 @@ const sound = (() => {
     function setMuted(m) {
         muted = m;
 
-        try {
-            localStorage.setItem('still-muted', m ? '1' : '0');
-        } catch (e) { /* 무시 */ }
-
         if (musicBus) {
             const g = musicBus.gain;
             g.cancelScheduledValues(ctx.currentTime);
@@ -300,7 +297,7 @@ const sound = (() => {
         btn.classList.toggle('off', muted);
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    function setupButton() {
         startBgm(); // 페이지가 열리면 바로 배경음악
         drawButton();
 
@@ -308,7 +305,10 @@ const sound = (() => {
             e.stopPropagation(); // 거리 화면의 클릭으로 넘어가지 않게
             setMuted(!muted);
         });
-    });
+    }
+    // js/load.js가 스크립트를 나중에 넣으므로, 이미 페이지가 다 읽혔으면 바로 시작한다
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupButton);
+    else setupButton();
 
     return { play, clue, fadeBgm };
 })();
