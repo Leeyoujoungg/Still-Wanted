@@ -199,6 +199,26 @@
     font-weight: 800;
     padding: 3px 6px 0 0;
 }
+/* 신문 사진: 잉크로 찍힌 듯 흑백·세피아로 바래고 종이에 스며든다 */
+.np-photo {
+    margin: 0 0 10px;
+    padding: 4px;
+    border: 1.5px solid var(--ink);
+}
+.np-photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: grayscale(1) sepia(.45) contrast(1.15) brightness(.95);
+    mix-blend-mode: multiply;
+}
+.np-photo figcaption {
+    font-size: 11px;
+    font-style: italic;
+    text-align: center;
+    margin-top: 4px;
+    word-break: keep-all;
+}
 .np-sub {
     font-family: var(--west);
     font-weight: 400;
@@ -226,7 +246,7 @@
     margin-top: 0;
 }
 /* 좁은 단: 한글을 양쪽 정렬하면 단어 사이가 너무 벌어진다 */
-.np-side .np-body {
+.np-side .np-body, .np-story .np-body {
     text-align: left;
 }
 .np-foot {
